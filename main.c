@@ -208,6 +208,46 @@ void updateAvailability(struct Donor donor[], int donorCount)
     }
 }
 
+void submitBloodRequest()
+{
+    char patientName[50];
+    char bloodGroup[5];
+    char city[30];
+    char contact[15];
+
+    printf("\n--- Submit Blood Request ---\n");
+    
+    printf("Enter patient name: ");
+    scanf(" %49[^\n]", patientName);
+
+    printf("Enter required blood group: ");
+    scanf("%4s", bloodGroup);
+
+    printf("Enter city: ");
+    scanf(" %29[^\n]", city);
+
+    printf("Enter contact number: ");
+    scanf("%14s", contact);
+
+    FILE *file = fopen("requests.txt", "a");
+
+    if(file == NULL)
+    {
+        printf("Error opening request file!\n");
+        return;
+    }
+
+    fprintf(file, "%s, %s, %s, %s\n",
+        patientName,
+        bloodGroup,
+        city,
+        contact);
+
+    fclose(file);
+
+    printf("\nBlood request submitted successfully!\n");
+}
+
 int main()
 {
     int choice;
@@ -259,7 +299,7 @@ int main()
             break;
 
         case 4:
-            printf("Blood Request Selected.\n");
+            submitBloodRequest();
             break;
 
         case 5:
