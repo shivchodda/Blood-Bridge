@@ -1,7 +1,41 @@
 #include <stdio.h>
+
+struct Donor
+{
+    char name[50];
+    int age;
+    char bloodGroup[5];
+    char city[30];
+    char contact[15];
+};
+
+void registerDonor(struct Donor *donor)
+{
+    printf("\n--- Donor Registration ---\n");
+
+    printf("Enter donor name: ");
+    scanf(" %49[^\n]", donor->name);
+
+    printf("Enter donor age: ");
+    scanf("%d", &donor->age);
+
+    printf("Enter blood group (e.g. A+, B+, O-): ");
+    scanf("%4s", donor->bloodGroup);
+
+    printf("Enter donor city: ");
+    scanf(" %29[^\n]", donor->city);
+
+    printf("Enter contact number: ");
+    scanf("%14s", donor->contact);
+
+    printf("\nDonor registered successfully!\n");
+}
+
 int main()
 {
     int choice;
+
+    struct Donor donor;
 
     do
     {
@@ -23,7 +57,7 @@ int main()
     switch(choice)
     {
         case 1:
-            printf("Donor Registration Selected.\n");
+            registerDonor(&donor);
             break;
 
         case 2:
