@@ -3,6 +3,8 @@ int main()
 {
     int choice;
 
+    do
+    {
     printf("====================================\n");
     printf("            BLOOD BRIDGE\n");
     printf("      Blood Donor Finder System\n");
@@ -25,7 +27,7 @@ int main()
             break;
 
         case 2:
-            printf("Blood Group Search Selected/\n");
+            printf("Blood Group Search Selected\n");
             break;
 
         case 3:
@@ -40,13 +42,15 @@ int main()
             printf("Update Donor Availability Selected.\n");
             break;
 
-        case 6:
+        case 0:
             printf("Thank you for using Blood-Bridge!\n");
             break;
 
         default:
             printf("Invalid choice. Please try again.\n");
     }
+    
+    } while(choice != 0);
 
 
     return 0;
