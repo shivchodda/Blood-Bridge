@@ -35,7 +35,8 @@ int main()
 {
     int choice;
 
-    struct Donor donor;
+    struct Donor donor[100];
+    int donorCount = 0;
 
     do
     {
@@ -52,12 +53,21 @@ int main()
     printf("0. Exit\n");
 
     printf("\nEnter your choice: ");
-    scanf("%d", &choice);
+    if(scanf("%d", &choice) != 1){
+        printf("\nInvalid input! Please enter a number.\n");
+        while(getchar() != '\n');
+        continue;
+    }
 
     switch(choice)
     {
         case 1:
-            registerDonor(&donor);
+            if(donorCount < 100){
+            registerDonor(&donor[donorCount]);
+            donorCount++;
+            } else{
+                printf("\nDonor storage is full.\n");
+            }
             break;
 
         case 2:
