@@ -98,6 +98,35 @@ void searchByBloodGroup(struct Donor donor[], int donorCount){
     }
 }
 
+void searchByLocation(struct Donor donor[], int donorCount)
+{
+    char city[30];
+    int found = 0;
+
+    printf("\n--- Search Donors by Location ---\n");
+    printf("Enter city to search: ");
+    scanf(" %29[^\n]", city);
+
+    for(int i = 0; i < donorCount; i++)
+    {
+        if(strcmp(donor[i].city, city) == 0)
+        {
+            printf("\nDonor Found!\n");
+            printf("Name: %s\n", donor[i].name);
+            printf("Age: %d\n", donor[i].age);
+            printf("Blood Group: %s\n", donor[i].bloodGroup);
+            printf("City: %s\n", donor[i].city);
+            printf("Contact: %s\n", donor[i].contact);
+
+            found = 1;
+        }
+    }
+    if(found == 0)
+    {
+        printf("\nNo Donors found for this location.\n");
+    }
+}
+
 int main()
 {
     int choice;
@@ -145,7 +174,7 @@ int main()
             break;
 
         case 3:
-            printf("Location Search Selected.\n");
+            searchByLocation(donor, donorCount);
             break;
 
         case 4:
