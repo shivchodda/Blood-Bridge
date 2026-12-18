@@ -28,6 +28,22 @@ void registerDonor(struct Donor *donor)
     printf("Enter contact number: ");
     scanf("%14s", donor->contact);
 
+    FILE *file = fopen("donors.txt", "a");
+    if(file == NULL)
+    {
+        printf("Error opening donor file!\n");
+        return;
+    }
+
+    fprintf(file, "%s,%d,%s,%s,%s\n",
+        donor->name,
+        donor->age,
+        donor->bloodGroup,
+        donor->bloodGroup,
+        donor->contact);
+
+    fclose(file);
+
     printf("\nDonor registered successfully!\n");
 }
 
@@ -37,6 +53,8 @@ int main()
 
     struct Donor donor[100];
     int donorCount = 0;
+
+    FILE *file;
 
     do
     {
