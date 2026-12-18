@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 
 struct Donor
 {
@@ -39,7 +40,7 @@ void registerDonor(struct Donor *donor)
         donor->name,
         donor->age,
         donor->bloodGroup,
-        donor->bloodGroup,
+        donor->city,
         donor->contact);
 
     fclose(file);
@@ -57,7 +58,7 @@ int loadDonors(struct Donor donor[], int maxDonors){
     while(count < maxDonors &&
             fscanf(file, " %49[^,], %d, %4[^,], %29[^,], %14[^\n]",
                 donor[count].name,
-                donor[count].age,
+                &donor[count].age,
                 donor[count].bloodGroup,
                 donor[count].city,
                 donor[count].contact) == 5)
@@ -69,6 +70,34 @@ int loadDonors(struct Donor donor[], int maxDonors){
     return count;
 }
 
+void searchByBloodGroup(struct Donor donor[], int donorCount){
+    char bloodGroup[5];
+    int found = 0;
+
+    printf("\n--- Search Donors by Blood Group ---\n");
+    printf("Enter blood group to search: ");
+    scanf("%4s", bloodGroup);
+
+    for(int i = 0; i < donorCount; i++)
+    {
+        if(strcmp(donor[i].bloodGroup, bloodGroup) == 0)
+        {
+            printf("\nDonor Found!\n");
+            printf("Name: %s\n", donor[i].name);
+            printf("Age: %d\n", donor[i].age);
+            printf("Blood Group: %s\n", donor[i].bloodGroup);
+            printf("City: %s\n", donor[i].city);
+            printf("Contact: %s\n", donor[i].contact);
+
+            found = 1;
+        }
+    }
+    if(found == 0)
+    {
+        printf("\nNo donors found for this blood group.\n");
+    }
+}
+
 int main()
 {
     int choice;
@@ -76,7 +105,7 @@ int main()
     struct Donor donor[100];
     int donorCount = 0;
     donorCount = loadDonors(donor, 100);
-    
+
     FILE *file;
 
     do
@@ -112,7 +141,7 @@ int main()
             break;
 
         case 2:
-            printf("Blood Group Search Selected\n");
+            searchByBloodGroup(donor, donorCount);
             break;
 
         case 3:
