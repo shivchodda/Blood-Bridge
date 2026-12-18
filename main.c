@@ -8,6 +8,7 @@ struct Donor
     char bloodGroup[5];
     char city[30];
     char contact[15];
+    int available;
 };
 
 void registerDonor(struct Donor *donor)
@@ -36,12 +37,15 @@ void registerDonor(struct Donor *donor)
         return;
     }
 
-    fprintf(file, "%s, %d, %s, %s, %s\n",
+    donor->available = 1;
+
+    fprintf(file, "%s, %d, %s, %s, %s, %d\n",
         donor->name,
         donor->age,
         donor->bloodGroup,
         donor->city,
-        donor->contact);
+        donor->contact,
+        donor->available);
 
     fclose(file);
 
@@ -55,19 +59,54 @@ int loadDonors(struct Donor donor[], int maxDonors){
         return 0;
     }
     int count = 0;
-    while(count < maxDonors &&
-            fscanf(file, " %49[^,], %d, %4[^,], %29[^,], %14[^\n]",
-                donor[count].name,
+    char line[150];
+
+    while(count < maxDonors && fgets(line, sizeof(line), file) != NULL)
+    {
+        int result = sscanf(line, " %49[^,], %d, %4[^,], %29[^,], %14[^,], %d",
+            donor[count].name,
                 &donor[count].age,
                 donor[count].bloodGroup,
                 donor[count].city,
-                donor[count].contact) == 5)
+                donor[count].contact,
+                &donor[count].available);
+
+        if(result == 5)
+        {
+            donor[count].available = 1;
+        }
+
+        if(result == 5 || result == 6)
+        {
+            count++;
+        }
+    }
+
+    fclose(file);
+    return count;
+}
+
+void saveDonors(struct Donor donor[], int donorCount)
+{
+    FILE *file = fopen("donors.txt", "w");
+
+    if(file == NULL)
     {
-        count++;
+        printf("Error saving donor records!\n");
+        return;
+    }
+
+    for(int i = 0; i < donorCount; i++)
+    {
+        fprintf(file, "%s, %d, %s, %s, %s, %d\n",
+            donor[i].name,
+            donor[i].age,
+            donor[i].bloodGroup,
+            donor[i].city,
+            donor[i].contact,
+            donor[i].available);
     }
     fclose(file);
-    
-    return count;
 }
 
 void searchByBloodGroup(struct Donor donor[], int donorCount){
@@ -88,6 +127,7 @@ void searchByBloodGroup(struct Donor donor[], int donorCount){
             printf("Blood Group: %s\n", donor[i].bloodGroup);
             printf("City: %s\n", donor[i].city);
             printf("Contact: %s\n", donor[i].contact);
+            printf("Availability: %s\n", donor[i].available ? "Available" : "Not Available");
 
             found = 1;
         }
@@ -117,6 +157,7 @@ void searchByLocation(struct Donor donor[], int donorCount)
             printf("Blood Group: %s\n", donor[i].bloodGroup);
             printf("City: %s\n", donor[i].city);
             printf("Contact: %s\n", donor[i].contact);
+            printf("Availability: %s\n", donor[i].available ? "Available" : "Not Available");
 
             found = 1;
         }
@@ -124,6 +165,46 @@ void searchByLocation(struct Donor donor[], int donorCount)
     if(found == 0)
     {
         printf("\nNo Donors found for this location.\n");
+    }
+}
+
+void updateAvailability(struct Donor donor[], int donorCount)
+{
+    char contact[15];
+    int found = 0;
+    int status;
+
+    printf("\n--- Update Donor Availability ---\n");
+    printf("Enter your registered contact number: ");
+    scanf("%14s", contact);
+
+    for(int i = 0; i < donorCount; i++)
+    {
+        if(strcmp(donor[i].contact, contact) == 0)
+        {
+            printf("\nDonor Found!\n");
+            printf("1. Available\n");
+            printf("0. Not Available\n");
+            printf("Enter new availability status: ");
+            scanf("%d", &status);
+
+            if(status == 0 || status == 1)
+            {
+                donor[i].available = status;
+                saveDonors(donor, donorCount);
+
+                printf("\nAvailability updated successfully!\n");
+            } else {
+                printf("\nInvalid status! Enter 1 or 0.\n");
+            }
+
+            found = 1;
+        }
+    }
+    
+    if(found == 0)
+    {
+        printf("\nDonor not found!\n");
     }
 }
 
@@ -182,7 +263,7 @@ int main()
             break;
 
         case 5:
-            printf("Update Donor Availability Selected.\n");
+            updateAvailability(donor, donorCount);
             break;
 
         case 0:
