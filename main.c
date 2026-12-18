@@ -35,7 +35,7 @@ void registerDonor(struct Donor *donor)
         return;
     }
 
-    fprintf(file, "%s,%d,%s,%s,%s\n",
+    fprintf(file, "%s, %d, %s, %s, %s\n",
         donor->name,
         donor->age,
         donor->bloodGroup,
@@ -47,13 +47,36 @@ void registerDonor(struct Donor *donor)
     printf("\nDonor registered successfully!\n");
 }
 
+int loadDonors(struct Donor donor[], int maxDonors){
+    FILE *file;
+    file = fopen("donors.txt", "r");
+    if(file == NULL){
+        return 0;
+    }
+    int count = 0;
+    while(count < maxDonors &&
+            fscanf(file, " %49[^,], %d, %4[^,], %29[^,], %14[^\n]",
+                donor[count].name,
+                donor[count].age,
+                donor[count].bloodGroup,
+                donor[count].city,
+                donor[count].contact) == 5)
+    {
+        count++;
+    }
+    fclose(file);
+    
+    return count;
+}
+
 int main()
 {
     int choice;
 
     struct Donor donor[100];
     int donorCount = 0;
-
+    donorCount = loadDonors(donor, 100);
+    
     FILE *file;
 
     do
