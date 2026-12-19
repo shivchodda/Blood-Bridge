@@ -11,30 +11,90 @@ struct Donor
     int available;
 };
 
-void registerDonor(struct Donor *donor)
+int registerDonor(struct Donor *donor, struct Donor existingDonors[], int donorCount)
 {
     printf("\n--- Donor Registration ---\n");
 
     printf("Enter donor name: ");
     scanf(" %49[^\n]", donor->name);
 
-    printf("Enter donor age: ");
-    scanf("%d", &donor->age);
+    do{
+        printf("Enter donor age: ");
+        scanf("%d", &donor->age);
 
-    printf("Enter blood group (e.g. A+, B+, O-): ");
-    scanf("%4s", donor->bloodGroup);
+        if(donor->age < 18 || donor->age >= 60)
+        {
+            printf("Donor must be between 18 and 59 years old!\n");
+        }
+    } while(donor->age < 18 || donor->age >= 60);
+
+    int valid = 0;
+
+    while(valid == 0)
+    {
+        printf("Enter blood group (e.g. A+, B+, O-): ");
+        scanf("%4s", donor->bloodGroup);
+
+        if(strcmp(donor->bloodGroup, "A+") == 0 ||
+           strcmp(donor->bloodGroup, "A-") == 0 ||
+           strcmp(donor->bloodGroup, "B+") == 0 ||
+           strcmp(donor->bloodGroup, "B-") == 0 ||
+           strcmp(donor->bloodGroup, "AB+") == 0 ||
+           strcmp(donor->bloodGroup, "AB-") == 0 ||
+           strcmp(donor->bloodGroup, "O+") == 0 ||
+           strcmp(donor->bloodGroup, "O-") == 0)
+        {
+            valid = 1;
+        } else {
+            printf("Invalid Blood group!\n");
+        }
+    }
 
     printf("Enter donor city: ");
     scanf(" %29[^\n]", donor->city);
 
+    int validContact = 0;
+
+while(validContact == 0)
+{
     printf("Enter contact number: ");
     scanf("%14s", donor->contact);
+
+    validContact = 1;
+
+    for(int i = 0; donor->contact[i] != '\0'; i++)
+    {
+        if(donor->contact[i] < '0' || donor->contact[i] > '9')
+        {
+            validContact = 0;
+            break;
+        }
+    }
+
+    if(validContact == 0)
+    {
+        printf("Invalid contact number! Enter digits only.\n");
+    }
+}
+
+    for(int i = 0; i < donorCount; i++)
+    {
+        if(strcmp(donor->name, existingDonors[i].name) == 0 &&
+                 donor->age == existingDonors[i].age &&
+            strcmp(donor->bloodGroup, existingDonors[i].bloodGroup) == 0 &&
+            strcmp(donor->city, existingDonors[i].city) == 0 &&
+            strcmp(donor->contact, existingDonors[i].contact) == 0)
+    {
+        printf("\nThis donor is already registered!\n");
+        return 0;
+    }
+    }
 
     FILE *file = fopen("donors.txt", "a");
     if(file == NULL)
     {
         printf("Error opening donor file!\n");
-        return;
+        return 0;
     }
 
     donor->available = 1;
@@ -50,6 +110,8 @@ void registerDonor(struct Donor *donor)
     fclose(file);
 
     printf("\nDonor registered successfully!\n");
+
+    return 1;
 }
 
 int loadDonors(struct Donor donor[], int maxDonors){
@@ -208,7 +270,7 @@ void updateAvailability(struct Donor donor[], int donorCount)
     }
 }
 
-void submitBloodRequest()
+int submitBloodRequest()
 {
     char patientName[50];
     char bloodGroup[5];
@@ -220,21 +282,91 @@ void submitBloodRequest()
     printf("Enter patient name: ");
     scanf(" %49[^\n]", patientName);
 
-    printf("Enter required blood group: ");
-    scanf("%4s", bloodGroup);
+    int valid = 0;
+
+    while(valid == 0)
+    {
+        printf("Enter required blood group: ");
+        scanf("%4s", bloodGroup);
+
+        if(strcmp(bloodGroup, "A+") == 0 ||
+           strcmp(bloodGroup, "A-") == 0 ||
+           strcmp(bloodGroup, "B+") == 0 ||
+           strcmp(bloodGroup, "B-") == 0 ||
+           strcmp(bloodGroup, "AB+") == 0 ||
+           strcmp(bloodGroup, "AB-") == 0 ||
+           strcmp(bloodGroup, "O+") == 0 ||
+           strcmp(bloodGroup, "O-") == 0)
+        {
+            valid = 1;
+        } else {
+            printf("Invalid Blood group!\n");
+        }
+    }
+
 
     printf("Enter city: ");
     scanf(" %29[^\n]", city);
 
+    int validContact = 0;
+
+while(validContact == 0)
+{
     printf("Enter contact number: ");
     scanf("%14s", contact);
+
+    validContact = 1;
+
+    for(int i = 0; contact[i] != '\0'; i++)
+    {
+        if(contact[i] < '0' || contact[i] > '9')
+        {
+            validContact = 0;
+            break;
+        }
+    }
+
+    if(validContact == 0)
+    {
+        printf("Invalid contact number! Enter digits only.\n");
+    }
+}
+
+    FILE *checkFile = fopen("requests.txt", "r");
+
+if(checkFile != NULL)
+{
+    char existingName[50];
+    char existingBloodGroup[5];
+    char existingCity[30];
+    char existingContact[15];
+
+    while(fscanf(checkFile, " %49[^,], %4[^,], %29[^,], %14[^\n]",
+        existingName,
+        existingBloodGroup,
+        existingCity,
+        existingContact) == 4)
+    {
+        if(strcmp(patientName, existingName) == 0 &&
+           strcmp(bloodGroup, existingBloodGroup) == 0 &&
+           strcmp(city, existingCity) == 0 &&
+           strcmp(contact, existingContact) == 0)
+        {
+            printf("\nThis blood request already exists!\n");
+            fclose(checkFile);
+            return 0;
+        }
+    }
+
+    fclose(checkFile);
+}
 
     FILE *file = fopen("requests.txt", "a");
 
     if(file == NULL)
     {
         printf("Error opening request file!\n");
-        return;
+        return 0;
     }
 
     fprintf(file, "%s, %s, %s, %s\n",
@@ -246,6 +378,8 @@ void submitBloodRequest()
     fclose(file);
 
     printf("\nBlood request submitted successfully!\n");
+
+    return 1;
 }
 
 void viewBloodRequests()
@@ -265,12 +399,16 @@ void viewBloodRequests()
 
     printf("\n--- Blood Requests ---\n");
 
+    int found = 0;
+
     while(fscanf(file, " %49[^,], %4[^,], %29[^,], %14[^\n]",
         patientName,
         bloodGroup,
         city,
         contact) == 4)
     {
+        found = 1;
+
         printf("\nPatient Name: %s\n", patientName);
         printf("Blood Group: %s\n", bloodGroup);
         printf("City: %s\n", city);
@@ -278,6 +416,10 @@ void viewBloodRequests()
         printf("------------------------------\n");
     }
 
+    if(found == 0)
+    {
+        printf("\nNo blood requests found!\n");
+    }
     fclose(file);
 }
 
@@ -316,13 +458,18 @@ int main()
     switch(choice)
     {
         case 1:
-            if(donorCount < 100){
-            registerDonor(&donor[donorCount]);
+            if(donorCount < 100)
+    {
+        int result = registerDonor(&donor[donorCount], donor, donorCount);
+
+        if(result == 1)
+        {
             donorCount++;
-            } else{
-                printf("\nDonor storage is full.\n");
-            }
-            break;
+        }
+    } else {
+        printf("\nDonor storage is full.\n");
+    }
+        break;
 
         case 2:
             searchByBloodGroup(donor, donorCount);
