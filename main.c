@@ -248,6 +248,39 @@ void submitBloodRequest()
     printf("\nBlood request submitted successfully!\n");
 }
 
+void viewBloodRequests()
+{
+    char patientName[50];
+    char bloodGroup[5];
+    char city[30];
+    char contact[15];
+
+    FILE *file = fopen("requests.txt", "r");
+
+    if(file == NULL)
+    {
+        printf("\nNo blood requests found!\n");
+        return;
+    }
+
+    printf("\n--- Blood Requests ---\n");
+
+    while(fscanf(file, " %49[^,], %4[^,], %29[^,], %14[^\n]",
+        patientName,
+        bloodGroup,
+        city,
+        contact) == 4)
+    {
+        printf("\nPatient Name: %s\n", patientName);
+        printf("Blood Group: %s\n", bloodGroup);
+        printf("City: %s\n", city);
+        printf("Contact: %s\n", contact);
+        printf("------------------------------\n");
+    }
+
+    fclose(file);
+}
+
 int main()
 {
     int choice;
@@ -270,6 +303,7 @@ int main()
     printf("3. Search Donors by Location\n");
     printf("4. Submit Blood Request\n");
     printf("5. Update Donor Availability\n");
+    printf("6. View Blood Requests\n");
     printf("0. Exit\n");
 
     printf("\nEnter your choice: ");
@@ -304,6 +338,10 @@ int main()
 
         case 5:
             updateAvailability(donor, donorCount);
+            break;
+
+        case 6:
+            viewBloodRequests();
             break;
 
         case 0:
