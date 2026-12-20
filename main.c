@@ -423,6 +423,141 @@ void viewBloodRequests()
     fclose(file);
 }
 
+void cancelBloodRequest()
+{
+    char patientName[50];
+    char bloodGroup[5];
+    char city[30];
+    char contact[15];
+
+    printf("\n--- Cancel Blood Request ---\n");
+
+    printf("Enter patient name: ");
+    scanf(" %49[^\n]", patientName);
+
+    int valid = 0;
+
+    while(valid == 0)
+    {
+        printf("Enter blood group: ");
+        scanf("%4s", bloodGroup);
+
+        if(strcmp(bloodGroup, "A+") == 0 ||
+            strcmp(bloodGroup, "A-") == 0 ||
+            strcmp(bloodGroup, "B+") == 0 ||
+            strcmp(bloodGroup, "B-") == 0 ||
+            strcmp(bloodGroup, "AB+") == 0 ||
+            strcmp(bloodGroup, "AB-") == 0 ||
+            strcmp(bloodGroup, "O+") == 0 ||
+            strcmp(bloodGroup, "O-") == 0)
+        {
+            valid = 1;
+        } else {
+            printf("Invalid blood group! Please try again.\n");
+        }
+    }
+
+    printf("Enter city: ");
+    scanf(" %29[^\n]", city);
+
+    printf("Enter contact number: ");
+    scanf("%14s", contact);
+
+    int validContact = 1;
+
+    for(int i = 0; contact[i] != '\0'; i++)
+    {
+        if(contact[i] < '0' || contact[i] > '9')
+        {
+            validContact = 0;
+            break;
+        }
+    }
+
+    if(validContact == 0)
+    {
+        printf("\nContact number must contain digits only!\n");
+        return;
+    }
+
+    int confirm;
+
+    printf("\nAre you sure you want to cancel this request?\n");
+    printf("Enter 1 for Yes or 0 for No: ");
+    scanf("%d", &confirm);
+
+    if(confirm != 1 && confirm != 0)
+    {
+        printf("\nInvalid choice!\n");
+        return;
+    }
+
+    if(confirm == 0)
+    {
+        printf("\nCancellation stopped.\n");
+        return;
+    }
+
+    FILE *file = fopen("requests.txt", "r");
+
+    if(file == NULL)
+    {
+        printf("\nNo blood requests found!\n");
+        return;
+    }
+
+    FILE *tempFile = fopen("tempRequests.txt", "w");
+
+    if(tempFile == NULL)
+    {
+        printf("\nError creating temporary file!\n");
+        fclose(file);
+        return;
+    }
+
+    char existingName[50];
+    char existingBloodGroup[5];
+    char existingCity[30];
+    char existingContact[15];
+
+    int found = 0;
+
+    while(fscanf(file, " %49[^,], %4[^,], %29[^,], %14[^\n]",
+        existingName,
+        existingBloodGroup,
+        existingCity,
+        existingContact) == 4)
+    {
+        if(strcmp(patientName, existingName) == 0 &&
+            strcmp(bloodGroup, existingBloodGroup) == 0 &&
+            strcmp(city, existingCity) == 0 &&
+            strcmp(contact, existingContact) == 0)
+        {
+            found = 1;
+        } else {
+            fprintf(tempFile, "%s, %s, %s, %s\n",
+            existingName,
+            existingBloodGroup,
+            existingCity,
+            existingContact);
+        }
+    }
+
+    fclose(file);
+    fclose(tempFile);
+
+    if(found == 1)
+    {
+        remove("requests.txt");
+        rename("tempRequests.txt", "requests.txt");
+
+        printf("\nBlood request cancelled successfully!\n");
+    } else {
+        remove("tempRequests.txt");
+        printf("\nBlood request not found!\n");
+    }
+}
+
 int main()
 {
     int choice;
@@ -443,9 +578,10 @@ int main()
     printf("\n1. Register as a Donor\n");
     printf("2. Search Donors by Blood Group\n");
     printf("3. Search Donors by Location\n");
-    printf("4. Submit Blood Request\n");
-    printf("5. Update Donor Availability\n");
+    printf("4. Update Donor Availability\n");
+    printf("5. Submit Blood Request\n");
     printf("6. View Blood Requests\n");
+    printf("7. Cancel Blood Request\n");
     printf("0. Exit\n");
 
     printf("\nEnter your choice: ");
@@ -480,15 +616,19 @@ int main()
             break;
 
         case 4:
-            submitBloodRequest();
+            updateAvailability(donor, donorCount);
             break;
 
         case 5:
-            updateAvailability(donor, donorCount);
+            submitBloodRequest();
             break;
 
         case 6:
             viewBloodRequests();
+            break;
+
+        case 7:
+            cancelBloodRequest();
             break;
 
         case 0:
