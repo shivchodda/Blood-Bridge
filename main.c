@@ -192,8 +192,29 @@ void searchByBloodGroup(struct Donor donor[], int donorCount){
     int found = 0;
 
     printf("\n--- Search Donors by Blood Group ---\n");
-    printf("Enter blood group to search: ");
-    scanf("%4s", bloodGroup);
+    int valid = 0;
+
+    while(valid == 0)
+    {
+        printf("Enter blood group to search: ");
+        scanf("%4s", bloodGroup);
+
+        if(strcmp(bloodGroup, "A+") == 0 ||
+            strcmp(bloodGroup, "A-") == 0 ||
+            strcmp(bloodGroup, "B+") == 0 ||
+            strcmp(bloodGroup, "B-") == 0 ||
+            strcmp(bloodGroup, "AB+") == 0 ||
+            strcmp(bloodGroup, "AB-") == 0 ||
+            strcmp(bloodGroup, "O+") == 0 ||
+            strcmp(bloodGroup, "O-") == 0)
+        {
+            valid = 1;
+        }
+            else
+        {
+            printf("Invalid blood group! Please try again.\n");
+        }
+    }
 
     for(int i = 0; i < donorCount; i++)
     {
@@ -590,11 +611,24 @@ void cancelBloodRequest()
 
     if(found == 1)
     {
-        remove("requests.txt");
-        rename("tempRequests.txt", "requests.txt");
-
-        printf("\nBlood request cancelled successfully!\n");
-    } else {
+        if(remove("requests.txt") == 0)
+        {
+            if(rename("tempRequests.txt", "requests.txt") == 0)
+            {
+                printf("\nBlood request cancelled successfully!\n");
+            }
+                else
+            {
+                printf("\nError updating request file!\n");
+            }
+        }
+            else
+        {
+            printf("\nError removing old request file!\n");
+        }
+    }
+        else
+    {
         remove("tempRequests.txt");
         printf("\nBlood request not found!\n");
     }
