@@ -18,15 +18,31 @@ int registerDonor(struct Donor *donor, struct Donor existingDonors[], int donorC
     printf("Enter donor name: ");
     scanf(" %49[^\n]", donor->name);
 
-    do{
-        printf("Enter donor age: ");
-        scanf("%d", &donor->age);
+    int validAge;
 
-        if(donor->age < 18 || donor->age >= 60)
+    do
+    {
+        printf("Enter donor age: ");
+
+        if(scanf("%d", &donor->age) != 1)
+        {
+            printf("Invalid input! Please enter a number.\n");
+
+            while(getchar() != '\n');
+
+            validAge = 0;
+        }
+            else if(donor->age < 18 || donor->age >= 60)
         {
             printf("Donor must be between 18 and 59 years old!\n");
+            validAge = 0;
         }
-    } while(donor->age < 18 || donor->age >= 60);
+        else
+        {
+                validAge = 1;
+    }
+
+    } while(validAge == 0);
 
     int valid = 0;
 
@@ -240,6 +256,23 @@ void updateAvailability(struct Donor donor[], int donorCount)
     printf("Enter your registered contact number: ");
     scanf("%14s", contact);
 
+    int validContact = 1;
+
+    for(int i = 0; contact[i] != '\0'; i++)
+    {
+        if(contact[i] < '0' || contact[i] > '9')
+        {
+            validContact = 0;
+            break;
+        }
+    }
+
+    if(validContact == 0)
+    {
+        printf("\nContact number must contain digits only!\n");
+        return;
+    }
+
     for(int i = 0; i < donorCount; i++)
     {
         if(strcmp(donor[i].contact, contact) == 0)
@@ -248,7 +281,11 @@ void updateAvailability(struct Donor donor[], int donorCount)
             printf("1. Available\n");
             printf("0. Not Available\n");
             printf("Enter new availability status: ");
-            scanf("%d", &status);
+            if(scanf("%d", &status) != 1)
+            {
+                printf("\nInvalid input! Enter 1 or 0.\n");
+                return;
+            }
 
             if(status == 0 || status == 1)
             {
@@ -484,7 +521,12 @@ void cancelBloodRequest()
 
     printf("\nAre you sure you want to cancel this request?\n");
     printf("Enter 1 for Yes or 0 for No: ");
-    scanf("%d", &confirm);
+    if(scanf("%d", &confirm) != 1)
+    {
+        printf("\nInvalid input! Enter 1 or 0.\n");
+        while(getchar() != '\n');
+        return;
+    }
 
     if(confirm != 1 && confirm != 0)
     {
@@ -560,13 +602,11 @@ void cancelBloodRequest()
 
 int main()
 {
-    int choice;
+    int choice = -1;
 
     struct Donor donor[100];
     int donorCount = 0;
     donorCount = loadDonors(donor, 100);
-
-    FILE *file;
 
     do
     {
